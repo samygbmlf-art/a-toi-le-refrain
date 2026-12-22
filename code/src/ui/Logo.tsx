@@ -5,7 +5,7 @@ const bulbs = (() => { const o: [number, number][] = [], nx = 22, ny = 6; const 
 export function Logo({ className = '' }: { className?: string }) {
   const g0 = ATOI_X - 26, g1 = ATOI_X + ATOI_W + 26;
   return (
-    <svg viewBox={`0 0 ${LW} ${LH}`} className={'logo ' + className} role="img" aria-label="À toi le refrain !">
+    <svg viewBox={`0 -24 ${LW} ${LH + 24}`} className={'logo ' + className} role="img" aria-label="À toi le refrain !">
       <defs>
         <linearGradient id="lg-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6d6" /><stop offset=".38" stopColor="#ffd35c" /><stop offset=".55" stopColor="#f0a51e" /><stop offset="1" stopColor="#ffe08a" /></linearGradient>
         <linearGradient id="lg-fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a14a8" /><stop offset="1" stopColor="#160a4d" /></linearGradient>
