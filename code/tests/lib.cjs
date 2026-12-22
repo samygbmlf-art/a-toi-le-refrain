@@ -1,0 +1,13 @@
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const SONGS = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/songs.json'))); const byId = Object.fromEntries(SONGS.map(s => [s.id, s]));
+exports.byId = byId; const OUT = process.env.OUT || '/tmp/shots'; fs.mkdirSync(OUT, { recursive: true });
+exports.open = async (o = {}) => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }); const c = await b.newContext({ viewport: { width: 1280, height: 720 }, ...o }); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push('PAGE ' + e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text())); await p.goto((o.url || 'http://localhost:8080/') + '#test'); return { b, c, p }; };
+exports.shot = (p, n) => p.screenshot({ path: `${OUT}/${n}.jpg`, type: 'jpeg', quality: 72 });
+exports.enter = async p => { await p.locator('[data-entrer]').click({ force: true }); await p.locator('[data-menu=rapide]').waitFor({ timeout: 15000 }); await p.waitForTimeout(700); };
+exports.cur = p => p.evaluate(() => __jeu.store.get().current);
+exports.phase = (p, ph, t = 60000) => p.locator(ph.split('|').map(x => `[data-phase=${x}]`).join(',')).first().waitFor({ timeout: t });
+exports.now = p => p.locator('[data-phase]').getAttribute('data-phase');
+exports.answer = g => { const t = g.turns[g.idx], s = byId[t.songId]; const W = s.lines.flatMap(l => l.w.map(w => w[2])); return W.slice(t.cut.start, t.cut.start + t.cut.n); };
+exports.toCut = async (p, first) => { const ph = await exports.now(p); if (ph === 'cat') { await p.locator('[data-cat]:not([disabled])').nth(first || 0).click(); await exports.phase(p, 'song'); await p.locator('[data-song]').first().click(); } await exports.phase(p, 'intro'); await p.locator('[data-go]').click(); await exports.phase(p, 'sing'); await p.waitForTimeout(500); await p.locator('[data-skip]').click(); await exports.phase(p, 'answer|buzz', 40000); };
+exports.type = async (p, words) => { await p.locator('[data-slot="0"]').click(); await p.keyboard.type(words.map(w => w.replace(/[«»!?.;:,“”\u00a0]/g, '')).join(' '), { delay: 4 }); };
+exports.valid = async p => { await p.locator('[data-proposer]').click(); await p.locator('[data-valider]').click(); };

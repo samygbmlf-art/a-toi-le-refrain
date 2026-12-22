@@ -1,0 +1,15 @@
+{
+  "name": "a-toi-le-refrain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "À TOI LE REFRAIN ! — le grand jeu des paroles manquantes",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "tsx tests/unit.ts",
+    "start": "node serveur.mjs"
+  },
+  "dependencies": { "react": "19.2.8", "react-dom": "19.2.8", "react-icons": "5.7.0" },
+  "devDependencies": { "esbuild": "0.28.2", "tailwindcss": "4.3.3", "typescript": "6.0.3", "tsx": "4.23.12", "sharp": "0.35.5", "playwright": "1.63.0" }
+}
